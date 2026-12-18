@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'unsafe-inline'; connect-src 'self' https://api.acecog.org; frame-src https://challenges.cloudflare.com; img-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Riverbend guide</title>
+<style>
+/* Layout: one readable column, a sticky status bar, cards only for the consent step and checked facts. */
+:root{--bg:#f5f4ed;--surface:#ffffff;--fg:#1e2422;--muted:#4a524e;--line:#ccd0c7;--ok:#14604a;--ok-soft:#e9f5ef;--ok-ink:#124a3b;--warn:#8a4b0f;--warn-soft:#fff7ec;--focus:#b55012;--quote:#ffffff;
+  font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#151a18;--surface:#1e2522;--fg:#e8ece9;--muted:#aab4ae;--line:#3a4440;--ok:#5cc29d;--ok-soft:#1f3a30;--ok-ink:#bfe9d8;--warn:#f0a85c;--warn-soft:#3a2a17;--focus:#ffb36b;--quote:#151a18;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151a18;--surface:#1e2522;--fg:#e8ece9;--muted:#aab4ae;--line:#3a4440;--ok:#5cc29d;--ok-soft:#1f3a30;--ok-ink:#bfe9d8;--warn:#f0a85c;--warn-soft:#3a2a17;--focus:#ffb36b;--quote:#151a18;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);margin:0}
+main{max-width:44rem;margin:auto;padding-block:clamp(1rem,4vw,2.5rem);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.05;letter-spacing:-.03em;margin:.2rem 0;text-wrap:balance}
+.demo{font-size:.9rem;color:var(--muted);margin:.2rem 0 .6rem}
+#form{position:relative}
+#form.on{border-color:var(--warn);background:var(--warn-soft)}
+.field-head{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.field-row{display:flex;gap:.4rem;align-items:center}
+.field-row input{flex:1;min-width:0}
+#status{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;font-size:.9rem;color:var(--muted)}
+#status button{padding:.2rem .55rem;margin:0}
+#log{display:flex;flex-direction:column-reverse;gap:.4rem}
+.turn{border-bottom:1px solid var(--line);padding-bottom:.4rem}
+.turn:first-child{border-bottom:0}
+.consent h2{font-size:1rem;margin:0 0 .2rem}
+.consent blockquote{margin:.2rem 0}
+.consent .notice{font-size:.9rem;margin:.2rem 0}
+#status strong{font-weight:700}
+form,section,details{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:1rem;margin-top:1rem}
+label{display:block;font-weight:680}
+select{font:inherit;padding:.2rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:.3rem}
+input{box-sizing:border-box;width:100%;padding:.7rem;font:inherit;margin:.4rem 0;border:1px solid var(--muted);border-radius:.4rem;background:var(--surface);color:var(--fg)}
+input::placeholder{color:var(--muted)}
+button{font:inherit;border:1px solid var(--ok);border-radius:.4rem;padding:.45rem .75rem;margin:.25rem .35rem .25rem 0;color:var(--ok-ink);background:var(--ok-soft);cursor:pointer}
+button.primary,form button{color:var(--bg);background:var(--ok)}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+a{color:var(--ok)}
+article{padding:.45rem 0}
+article h2,article h3{font-size:1rem;margin:.2rem 0}
+.who{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;text-align:right}
+/* A12.2: meta (who, receipts, choices, sources, demo controls) sits small and right-aligned; the conversation reads on the left. */
+.meta{text-align:right;font-size:.8rem;color:var(--muted)}
+.choice-note{margin:.1rem 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sent-diff{display:block;color:var(--fg);text-align:left;white-space:pre-wrap}
+.consent{border:1px solid var(--warn);border-radius:.6rem;padding:.5rem .7rem;background:var(--warn-soft)}
+.receipt{margin:.15rem 0}
+.facts{background:var(--ok-soft);border-left:4px solid var(--ok);padding:.5rem .7rem;border-radius:.3rem}
+.facts small{display:block}
+blockquote{margin:.5rem 0;padding:.5rem .7rem;background:var(--quote);border:1px dashed var(--muted);border-radius:.3rem;white-space:pre-wrap;overflow-wrap:anywhere}
+p{margin:.35rem 0;white-space:pre-wrap}
+small{color:var(--muted);overflow-wrap:anywhere}
+#how-body{min-width:0}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto;transition:none}}
+</style>
+<main>
+<h1>Riverbend guide</h1>
+<p class="demo meta">Demonstration with the fictional town of Riverbend. Nothing leaves this page unless you choose the Live AI helper and say yes.
+  <label for="standin" style="display:inline;font-weight:600">Test supervisor:</label>
+  <select id="standin">
+    <option value="demo">Normal</option>
+    <option value="slow">Slow (times out after 8 seconds)</option>
+    <option value="unsafe">Misbehaving (blocked)</option>
+    <option value="throws">Broken (fails)</option>
+    <option value="none">Not available</option>
+    <option value="live">Live AI helper (api.acecog.org)</option>
+  </select></p>
+<form id="form">
+  <div class="field-head"><label for="question" id="qlabel">Ask the local guide</label><a href="#how-this-works" id="howlink">How this works</a></div>
+  <div id="status" role="status" aria-live="polite"></div>
+  <div class="field-row"><input id="question" autocomplete="off" placeholder="Please leave out personal details." aria-describedby="status"><button type="submit">Ask</button></div>
+</form>
+<section aria-label="Conversation">
+  <div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+</section>
+<details id="how-this-works">
+  <summary>How this works</summary>
+  <div id="how-body"></div>
+</details>
+</main>
+<script type="module" src="./guide_ui.mjs"></script>
